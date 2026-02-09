@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How AI Actually Works — A Visual Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --text-dim: #8888a0;
+    --accent: #00e5a0;
+    --accent2: #00b8ff;
+    --warn: #ff6b6b;
+    --warm: #ffa94d;
+    --purple: #b197fc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(0,229,160,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 50%, rgba(0,184,255,0.06) 0%, transparent 50%);
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(-5%, 3%) rotate(2deg); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeUp 1s ease-out;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--text-dim);
+    margin-top: 1.5rem;
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 1s ease-out 0.2s both;
+  }
+
+  .hero .badge {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    animation: pulse 2s ease-in-out infinite;
+    z-index: 1;
+  }
+
+  .scroll-hint span {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 1.5rem;
+    animation: bounce 1.5s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  /* ── Sections ── */
+  section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 6rem 2rem;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+    max-width: 700px;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+
+  /* ── Pipeline ── */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .pipeline::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--purple));
+    opacity: 0.3;
+  }
+
+  .pipe-step {
+    display: flex;
+    gap: 2rem;
+    padding: 2rem 0;
+    position: relative;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s ease-out;
+  }
+
+  .pipe-step.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .pipe-icon {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .pipe-step:nth-child(1) .pipe-icon { background: rgba(0,229,160,0.15); border: 1px solid rgba(0,229,160,0.3); }
+  .pipe-step:nth-child(2) .pipe-icon { background: rgba(0,184,255,0.15); border: 1px solid rgba(0,184,255,0.3); }
+  .pipe-step:nth-child(3) .pipe-icon { background: rgba(177,151,252,0.15); border: 1px solid rgba(177,151,252,0.3); }
+  .pipe-step:nth-child(4) .pipe-icon { background: rgba(255,169,77,0.15); border: 1px solid rgba(255,169,77,0.3); }
+  .pipe-step:nth-child(5) .pipe-icon { background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.3); }
+
+  .pipe-content h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .pipe-content p {
+    color: var(--text-dim);
+    font-weight: 300;
+    font-size: 0.95rem;
+  }
+
+  .pipe-content .detail-box {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  .detail-box .highlight { color: var(--accent); }
+  .detail-box .highlight2 { color: var(--accent2); }
+  .detail-box .highlight3 { color: var(--purple); }
+  .detail-box .warn { color: var(--warn); }
+
+  /* ── Interactive Demo ── */
+  .demo-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .demo-input-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .demo-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 0.85rem 1.25rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .demo-input:focus { border-color: var(--accent); }
+
+  .demo-btn {
+    padding: 0.85rem 2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s;
+  }
+
+  .demo-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,229,160,0.25);
+  }
+
+  .demo-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Token visualization */
+  .token-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 50px;
+    margin-bottom: 2rem;
+  }
+
+  .token {
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s ease-out;
+  }
+
+  .token.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .token-text { background: rgba(0,229,160,0.15); color: var(--accent); border: 1px solid rgba(0,229,160,0.25); }
+  .token-num { background: rgba(0,184,255,0.15); color: var(--accent2); border: 1px solid rgba(0,184,255,0.25); }
+
+  .demo-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+  }
+
+  /* Probability bars */
+  .prob-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .prob-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.4s ease-out;
+  }
+
+  .prob-row.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .prob-word {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    min-width: 100px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  .prob-bar-bg {
+    flex: 1;
+    height: 28px;
+    background: var(--surface2);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .prob-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease-out;
+    width: 0;
+  }
+
+  .prob-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    min-width: 50px;
+  }
+
+  .prob-row:nth-child(1) .prob-bar-fill { background: linear-gradient(90deg, var(--accent), rgba(0,229,160,0.6)); }
+  .prob-row:nth-child(2) .prob-bar-fill { background: linear-gradient(90deg, var(--accent2), rgba(0,184,255,0.6)); }
+  .prob-row:nth-child(3) .prob-bar-fill { background: linear-gradient(90deg, var(--purple), rgba(177,151,252,0.6)); }
+  .prob-row:nth-child(4) .prob-bar-fill { background: linear-gradient(90deg, var(--warm), rgba(255,169,77,0.6)); }
+  .prob-row:nth-child(5) .prob-bar-fill { background: linear-gradient(90deg, var(--warn), rgba(255,107,107,0.4)); }
+
+  .generated-text {
+    padding: 1.5rem;
+    background: var(--surface2);
+    border-radius: 12px;
+    border-left: 3px solid var(--accent);
+    font-size: 1rem;
+    line-height: 1.8;
+    min-height: 60px;
+  }
+
+  .gen-word {
+    display: inline;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .gen-word.show { opacity: 1; }
+  .gen-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: var(--accent);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ── Why Wrong section ── */
+  .reasons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .reason-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: transform 0.3s, border-color 0.3s;
+    cursor: default;
+  }
+
+  .reason-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+  }
+
+  .reason-card .icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .reason-card h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .reason-card p {
+    color: var(--text-dim);
+    font-weight: 300;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .reason-card .example {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.15);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: var(--warn);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Comparison ── */
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 700px) {
+    .comparison { grid-template-columns: 1fr; }
+  }
+
+  .compare-card {
+    background: var(--surface);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .compare-header {
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .compare-card:first-child .compare-header { background: rgba(0,229,160,0.1); border-bottom: 1px solid rgba(0,229,160,0.2); }
+  .compare-card:last-child .compare-header { background: rgba(255,107,107,0.1); border-bottom: 1px solid rgba(255,107,107,0.2); }
+
+  .compare-body {
+    padding: 1.5rem;
+  }
+
+  .compare-body p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .compare-body .metric {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .compare-body .metric:last-child { border-bottom: none; }
+  .metric-label { color: var(--text-dim); }
+  .metric-value { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+
+  /* ── Temperature Slider ── */
+  .temp-demo {
+    margin-top: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .slider-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    min-width: 120px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,229,160,0.3);
+  }
+
+  .slider-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .temp-output {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .temp-output { grid-template-columns: 1fr; }
+  }
+
+  .temp-box {
+    padding: 1.25rem;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .temp-box h4 {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+    font-weight: 400;
+  }
+
+  .temp-box .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .temp-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .temp-bar-word {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    min-width: 70px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  .temp-bar-track {
+    flex: 1;
+    height: 18px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .temp-bar-val {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease-out;
+  }
+
+  .temp-bar-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    min-width: 35px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── Divider ── */
+  .divider {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .divider hr {
+    border: none;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Animations ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.7s ease-out;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ HERO ═══════ -->
+<div class="hero">
+  <div class="badge">FOCUS × Montclair State University</div>
+  <h1>How AI Actually<br>Thinks</h1>
+  <p class="subtitle">A visual guide to what happens between your question and AI's answer — and why it sometimes gets things wrong.</p>
+  <div class="scroll-hint">
+    Scroll to explore
+    <span>↓</span>
+  </div>
+</div>
+
+<!-- ═══════ SECTION 1: The Pipeline ═══════ -->
+<section>
+  <div class="fade-in">
+    <div class="section-label">01 — The Process</div>
+    <h2 class="section-title">What happens when you ask AI a question?</h2>
+    <p class="section-desc">When you type a prompt, AI doesn't "understand" your question the way a human does. Instead, it runs through a mathematical pipeline that transforms your words into numbers, processes patterns, and predicts what text should come next — one word at a time.</p>
+  </div>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="pipe-icon">📝</div>
+      <div class="pipe-content">
+        <h3>1. Tokenization</h3>
+        <p>Your sentence is split into "tokens" — small chunks of text, usually words or word pieces. Each token is assigned a number ID from a vocabulary of ~50,000–100,000 entries.</p>
+        <div class="detail-box">
+          <span class="highlight">"What is the capital of France?"</span><br>
+          → [<span class="highlight2">What</span>] [<span class="highlight2">is</span>] [<span class="highlight2">the</span>] [<span class="highlight2">capital</span>] [<span class="highlight2">of</span>] [<span class="highlight2">France</span>] [<span class="highlight2">?</span>]<br>
+          → [<span class="highlight3">2061</span>] [<span class="highlight3">374</span>] [<span class="highlight3">279</span>] [<span class="highlight3">6864</span>] [<span class="highlight3">315</span>] [<span class="highlight3">9822</span>] [<span class="highlight3">30</span>]
+        </div>
+      </div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-icon">🧮</div>
+      <div class="pipe-content">
+        <h3>2. Embedding</h3>
+        <p>Each token number is converted into a high-dimensional vector — a list of hundreds or thousands of numbers that encode the meaning of that word in a mathematical space. Words with similar meanings end up near each other.</p>
+        <div class="detail-box">
+          "France" → [<span class="highlight">0.23</span>, <span class="highlight2">-0.81</span>, <span class="highlight3">0.47</span>, ... <span class="warn">768+ dimensions</span>]<br>
+          "Germany" lives <span class="highlight">nearby</span> in this space<br>
+          "Banana" lives <span class="warn">far away</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-icon">🔍</div>
+      <div class="pipe-content">
+        <h3>3. Attention (Transformer Layers)</h3>
+        <p>The core engine. Each word "looks at" every other word to figure out context. "Capital" pays attention to "France" to understand you mean a city, not money. This happens across dozens of layers, each refining understanding.</p>
+        <div class="detail-box">
+          <span class="highlight">"capital"</span> + attention to <span class="highlight2">"France"</span> → context: <span class="highlight3">city, not money</span><br>
+          This runs through <span class="warn">96+ transformer layers</span><br>
+          Each layer captures different relationships
+        </div>
+      </div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-icon">🎲</div>
+      <div class="pipe-content">
+        <h3>4. Probability Prediction</h3>
+        <p>After all that processing, the model outputs a probability distribution over every possible next word. It doesn't "know" the answer — it calculates which word is statistically most likely to come next based on patterns it learned during training.</p>
+        <div class="detail-box">
+          Next word probabilities:<br>
+          <span class="highlight">"Paris"</span>  → 89.2%<br>
+          <span class="highlight2">"Lyon"</span>   → 3.1%<br>
+          <span class="highlight3">"The"</span>    → 2.8%<br>
+          <span class="warn">"Berlin"</span> → 0.4%
+        </div>
+      </div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-icon">💬</div>
+      <div class="pipe-content">
+        <h3>5. Token-by-Token Generation</h3>
+        <p>A word is sampled from the distribution and added to the output. Then the entire process repeats — with the new word included — to predict the next word. This continues until the model generates a stop signal. The answer is built one piece at a time, not retrieved whole.</p>
+        <div class="detail-box">
+          Step 1: "The" → Step 2: "capital" → Step 3: "of"<br>
+          Step 4: "France" → Step 5: "is" → Step 6: <span class="highlight">"Paris"</span> → Step 7: <span class="highlight2">"."</span> → <span class="warn">[STOP]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><hr></div>
+
+<!-- ═══════ SECTION 2: Interactive Demo ═══════ -->
+<section>
+  <div class="fade-in">
+    <div class="section-label">02 — Try It</div>
+    <h2 class="section-title">See the process in action</h2>
+    <p class="section-desc">Type a question and watch how AI would tokenize your input, calculate probabilities, and generate a response word by word.</p>
+  </div>
+
+  <div class="demo-area fade-in">
+    <div class="demo-input-row">
+      <input class="demo-input" id="demoInput" type="text" placeholder="Type a question... e.g. 'What is the largest planet?'" value="What is the largest planet?">
+      <button class="demo-btn" id="demoBtn" onclick="runDemo()">Simulate →</button>
+    </div>
+
+    <div class="demo-label">Step 1 · Tokenization</div>
+    <div class="token-display" id="tokenDisplay"></div>
+
+    <div class="demo-label">Step 2 · Next-Word Probabilities (for first generated word)</div>
+    <div class="prob-bars" id="probBars"></div>
+
+    <div class="demo-label">Step 3 · Generated Response</div>
+    <div class="generated-text" id="genText"><span class="gen-cursor"></span></div>
+  </div>
+</section>
+
+<div class="divider"><hr></div>
+
+<!-- ═══════ SECTION 3: Why Wrong ═══════ -->
+<section>
+  <div class="fade-in">
+    <div class="section-label">03 — The Problem</div>
+    <h2 class="section-title">Why AI gets things wrong</h2>
+    <p class="section-desc">Because AI predicts the most likely next word rather than retrieving verified facts, several failure modes emerge. Here are the main reasons AI produces incorrect answers.</p>
+  </div>
+
+  <div class="reasons-grid fade-in">
+    <div class="reason-card">
+      <div class="icon">🎭</div>
+      <h3>Hallucination</h3>
+      <p>The model generates text that sounds plausible but is factually wrong. Because it's optimizing for "what word sounds right here" rather than "what is true," it can confidently fabricate details, citations, dates, and statistics.</p>
+      <div class="example">Q: "Who wrote 'The Art of Thinking'?"<br>AI: "John Smith, published 1987" ← entirely made up</div>
+    </div>
+
+    <div class="reason-card">
+      <div class="icon">📚</div>
+      <h3>Training Data Cutoff</h3>
+      <p>AI only knows what was in its training data. It can't access real-time information unless given tools like web search. Ask about recent events and it may give outdated or fabricated answers rather than saying "I don't know."</p>
+      <div class="example">Q: "Who won the 2030 World Cup?"<br>AI may guess instead of admitting it doesn't know</div>
+    </div>
+
+    <div class="reason-card">
+      <div class="icon">⚖️</div>
+      <h3>Training Bias</h3>
+      <p>If certain viewpoints, demographics, or types of information were over- or under-represented in training data, the model inherits those biases. It reflects the statistical patterns of the internet — not objective truth.</p>
+      <div class="example">Biased training data → biased outputs, even on factual questions</div>
+    </div>
+
+    <div class="reason-card">
+      <div class="icon">🧩</div>
+      <h3>No Real Reasoning</h3>
+      <p>LLMs excel at pattern matching but can struggle with genuine logical reasoning, multi-step math, or problems requiring world knowledge that wasn't well-represented in training. They can mimic reasoning without truly performing it.</p>
+      <div class="example">Q: "If I have 3 apples and eat 2 oranges, how many apples?"<br>AI may get confused by the misdirection</div>
+    </div>
+
+    <div class="reason-card">
+      <div class="icon">🪞</div>
+      <h3>Sycophancy</h3>
+      <p>AI models are often trained with human feedback that rewards agreeable responses. This can cause the model to tell you what you want to hear rather than push back on incorrect premises in your question.</p>
+      <div class="example">User: "Einstein invented the lightbulb, right?"<br>AI: "Yes, Einstein's lightbulb work was..."  ← wrong, but agreeable</div>
+    </div>
+
+    <div class="reason-card">
+      <div class="icon">🌡️</div>
+      <h3>Sampling Randomness</h3>
+      <p>To avoid repetitive outputs, randomness ("temperature") is injected into word selection. This means the same question can produce different answers each time — and sometimes the random path leads to an incorrect one.</p>
+      <div class="example">Same question, two tries:<br>Try 1: "Paris" ✓ &nbsp; Try 2: "Lyon" ✗</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><hr></div>
+
+<!-- ═══════ SECTION 4: Temperature ═══════ -->
+<section>
+  <div class="fade-in">
+    <div class="section-label">04 — The Tradeoff</div>
+    <h2 class="section-title">Temperature: speed vs. creativity vs. accuracy</h2>
+    <p class="section-desc">The "temperature" setting controls how random the model's word choices are. Lower temperature = more predictable and accurate. Higher temperature = more creative but more error-prone. Drag the slider to see how probabilities shift.</p>
+  </div>
+
+  <div class="temp-demo fade-in">
+    <div class="slider-row">
+      <span class="slider-label">Temperature</span>
+      <input type="range" id="tempSlider" min="0" max="20" value="7" oninput="updateTemp()">
+      <span class="slider-value" id="tempValue">0.7</span>
+    </div>
+
+    <div class="temp-output">
+      <div class="temp-box">
+        <h4>Prompt: "The capital of France is ___"</h4>
+        <div class="bars" id="tempBarsFactual"></div>
+      </div>
+      <div class="temp-box">
+        <h4>Prompt: "Once upon a time, there was a ___"</h4>
+        <div class="bars" id="tempBarsCreative"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem; padding:1.25rem; background:var(--surface2); border-radius:12px; border-left:3px solid var(--warm);">
+      <p style="color:var(--text-dim); font-size:0.9rem; font-weight:300;" id="tempExplain">
+        At temperature 0.7, the model balances between choosing the most likely word and occasionally exploring alternatives. Good for general conversation.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><hr></div>
+
+<!-- ═══════ SECTION 5: Comparison ═══════ -->
+<section>
+  <div class="fade-in">
+    <div class="section-label">05 — Side by Side</div>
+    <h2 class="section-title">Why two AIs give different answers</h2>
+    <p class="section-desc">Different AI models can produce different answers to the same factual question. Here's why this happens, even when the question has one correct answer.</p>
+  </div>
+
+  <div class="comparison fade-in">
+    <div class="compare-card">
+      <div class="compare-header">
+        <span style="color:var(--accent);">✓</span> Model A — Correct Answer
+      </div>
+      <div class="compare-body">
+        <p style="margin-bottom:1rem;">This model happened to have strong training data coverage on this topic, used lower temperature sampling, and the probabilistic generation path led to the correct answer.</p>
+        <div class="metric"><span class="metric-label">Training data quality</span><span class="metric-value" style="color:var(--accent);">High coverage</span></div>
+        <div class="metric"><span class="metric-label">Temperature</span><span class="metric-value">0.3 (conservative)</span></div>
+        <div class="metric"><span class="metric-label">Confidence on correct token</span><span class="metric-value" style="color:var(--accent);">92%</span></div>
+        <div class="metric"><span class="metric-label">Reasoning chain</span><span class="metric-value">Coherent</span></div>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-header">
+        <span style="color:var(--warn);">✗</span> Model B — Wrong Answer
+      </div>
+      <div class="compare-body">
+        <p style="margin-bottom:1rem;">This model may have had weaker data on the topic, higher randomness in sampling, or the attention mechanism weighted the wrong context — all producing a confident but incorrect answer.</p>
+        <div class="metric"><span class="metric-label">Training data quality</span><span class="metric-value" style="color:var(--warn);">Sparse coverage</span></div>
+        <div class="metric"><span class="metric-label">Temperature</span><span class="metric-value">1.0 (exploratory)</span></div>
+        <div class="metric"><span class="metric-label">Confidence on correct token</span><span class="metric-value" style="color:var(--warn);">41%</span></div>
+        <div class="metric"><span class="metric-label">Reasoning chain</span><span class="metric-value" style="color:var(--warn);">Drifted</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-area fade-in" style="margin-top:2rem;">
+    <h3 style="margin-bottom:1rem; font-size:1.1rem;">Key Takeaway</h3>
+    <p style="color:var(--text-dim); font-weight:300; line-height:1.8; font-size:0.95rem;">
+      AI doesn't retrieve answers from a database of facts. It <strong style="color:var(--text);">predicts</strong> text one word at a time based on statistical patterns. Two models trained on different data, with different architectures and different random seeds, will naturally diverge — especially on questions where the training signal was weak. The <strong style="color:var(--accent);">speed</strong> of AI comes from this prediction approach: it's incredibly fast because it's not "looking things up" — but that same shortcut is exactly why it can be <strong style="color:var(--warn);">wrong</strong>.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <p>Prepared for <a href="#">FOCUS at Montclair State University</a> · Prof. Hao's Lab · School of Computing</p>
+  <p style="margin-top:0.5rem; font-size:0.75rem; color:var(--border);">Visualizations are simplified illustrations of real processes</p>
+</footer>
+
+<script>
+// ── Intersection Observer for animations ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-in, .pipe-step').forEach(el => observer.observe(el));
+
+// ── Demo simulation ──
+const demoResponses = {
+  'planet': { tokens: ['What', 'is', 'the', 'largest', 'planet', '?'], probs: [['Jupiter', 91.3, 'var(--accent)'], ['Saturn', 4.2, 'var(--accent2)'], ['Neptune', 1.8, 'var(--purple)'], ['The', 1.5, 'var(--warm)'], ['Earth', 0.3, 'var(--warn)']], response: 'The largest planet in our solar system is Jupiter. It has a mass more than twice that of all other planets combined and is primarily composed of hydrogen and helium.' },
+  'default': { tokens: [], probs: [['The', 35.2, 'var(--accent)'], ['It', 18.7, 'var(--accent2)'], ['This', 12.1, 'var(--purple)'], ['Based', 8.4, 'var(--warm)'], ['I', 6.3, 'var(--warn)']], response: 'That is an interesting question. Based on the available information, the answer involves several factors that need to be considered carefully. Let me walk through this step by step.' }
+};
+
+function runDemo() {
+  const input = document.getElementById('demoInput').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('demoBtn');
+  btn.disabled = true;
+  btn.textContent = 'Running...';
+
+  const data = input.toLowerCase().includes('planet') ? demoResponses['planet'] : demoResponses['default'];
+  const tokens = data.tokens.length ? data.tokens : input.split(/(\s+|[?.!,])/).filter(t => t.trim());
+
+  // Clear
+  document.getElementById('tokenDisplay').innerHTML = '';
+  document.getElementById('probBars').innerHTML = '';
+  document.getElementById('genText').innerHTML = '<span class="gen-cursor"></span>';
+
+  // Step 1: Tokenize
+  tokens.forEach((t, i) => {
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'token token-text';
+      el.textContent = t;
+      document.getElementById('tokenDisplay').appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+
+      const numEl = document.createElement('span');
+      numEl.className = 'token token-num';
+      numEl.textContent = Math.floor(Math.random() * 50000);
+      document.getElementById('tokenDisplay').appendChild(numEl);
+      requestAnimationFrame(() => numEl.classList.add('show'));
+    }, i * 200);
+  });
+
+  // Step 2: Probabilities
+  const probDelay = tokens.length * 200 + 500;
+  data.probs.forEach((p, i) => {
+    setTimeout(() => {
+      const row = document.createElement('div');
+      row.className = 'prob-row';
+      row.innerHTML = `
+        <span class="prob-word">${p[0]}</span>
+        <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:0"></div></div>
+        <span class="prob-pct">${p[1]}%</span>
+      `;
+      document.getElementById('probBars').appendChild(row);
+      requestAnimationFrame(() => {
+        row.classList.add('show');
+        row.querySelector('.prob-bar-fill').style.width = p[1] + '%';
+      });
+    }, probDelay + i * 150);
+  });
+
+  // Step 3: Generate text
+  const genDelay = probDelay + data.probs.length * 150 + 600;
+  const words = data.response.split(' ');
+  const genText = document.getElementById('genText');
+
+  words.forEach((word, i) => {
+    setTimeout(() => {
+      const cursor = genText.querySelector('.gen-cursor');
+      const span = document.createElement('span');
+      span.className = 'gen-word';
+      span.textContent = word + ' ';
+      genText.insertBefore(span, cursor);
+      requestAnimationFrame(() => span.classList.add('show'));
+
+      if (i === words.length - 1) {
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = 'Simulate →';
+        }, 300);
+      }
+    }, genDelay + i * 80);
+  });
+}
+
+// ── Temperature Demo ──
+function softmax(logits, temp) {
+  const t = Math.max(temp, 0.01);
+  const scaled = logits.map(l => l / t);
+  const maxS = Math.max(...scaled);
+  const exps = scaled.map(s => Math.exp(s - maxS));
+  const sum = exps.reduce((a, b) => a + b, 0);
+  return exps.map(e => e / sum);
+}
+
+const factualLogits = [4.5, 1.2, 0.8, 0.3, -0.5];
+const factualWords = ['Paris', 'Lyon', 'the', 'France', 'Berlin'];
+const factualColors = ['var(--accent)', 'var(--accent2)', 'var(--purple)', 'var(--warm)', 'var(--warn)'];
+
+const creativeLogits = [2.0, 1.8, 1.5, 1.3, 1.0];
+const creativeWords = ['dragon', 'princess', 'young', 'brave', 'small'];
+const creativeColors = ['var(--accent)', 'var(--accent2)', 'var(--purple)', 'var(--warm)', 'var(--warn)'];
+
+function renderBars(containerId, words, probs, colors) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  words.forEach((w, i) => {
+    const pct = (probs[i] * 100).toFixed(1);
+    container.innerHTML += `
+      <div class="temp-bar-row">
+        <span class="temp-bar-word">${w}</span>
+        <div class="temp-bar-track">
+          <div class="temp-bar-val" style="width:${pct}%; background:${colors[i]};"></div>
+        </div>
+        <span class="temp-bar-pct">${pct}%</span>
+      </div>
+    `;
+  });
+}
+
+function updateTemp() {
+  const temp = parseInt(document.getElementById('tempSlider').value) / 10;
+  document.getElementById('tempValue').textContent = temp.toFixed(1);
+
+  const fProbs = softmax(factualLogits, temp);
+  const cProbs = softmax(creativeLogits, temp);
+
+  renderBars('tempBarsFactual', factualWords, fProbs, factualColors);
+  renderBars('tempBarsCreative', creativeWords, cProbs, creativeColors);
+
+  const explain = document.getElementById('tempExplain');
+  if (temp <= 0.2) {
+    explain.textContent = 'At very low temperature, the model almost always picks the single most likely word. Maximum accuracy on factual questions, but very repetitive and uncreative.';
+  } else if (temp <= 0.5) {
+    explain.textContent = 'At low temperature, the model strongly favors likely words with occasional variation. Good for factual Q&A where accuracy matters most.';
+  } else if (temp <= 0.8) {
+    explain.textContent = 'At moderate temperature, there\'s a healthy balance between likely and less-likely words. Good for general conversation.';
+  } else if (temp <= 1.2) {
+    explain.textContent = 'At temperature ~1.0, probabilities are used as-is. The model is creative and varied, but factual accuracy may decline as unlikely words get chosen more often.';
+  } else {
+    explain.textContent = 'At high temperature, the probability distribution flattens dramatically. Almost any word can be chosen — great for brainstorming, terrible for factual accuracy. This is where AI is most likely to "hallucinate."';
+  }
+}
+
+// Initialize temperature demo
+updateTemp();
+</script>
+</body>
+</html>
