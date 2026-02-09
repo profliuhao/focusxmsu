@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A visual, interactive guide to how Large Language Models work — from tokenization to generation — and why AI sometimes gets things wrong. Built for FOCUS at Montclair State University.">
+<meta property="og:title" content="How AI Actually Works — A Visual Guide">
+<meta property="og:description" content="An interactive guide to how LLMs work — tokenization, attention, temperature, and why AI hallucinates. Built for FOCUS at Montclair State University.">
+<meta property="og:type" content="website">
 <title>How AI Actually Works — A Visual Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -12,7 +18,7 @@
     --surface2: #1a1a26;
     --border: #2a2a3a;
     --text: #e8e8f0;
-    --text-dim: #8888a0;
+    --text-dim: #9898b0;
     --accent: #00e5a0;
     --accent2: #00b8ff;
     --warn: #ff6b6b;
@@ -686,9 +692,68 @@
     opacity: 1;
     transform: translateY(0);
   }
+
+  /* ── Skip to content ── */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: var(--bg);
+    padding: 0.5rem 1.5rem;
+    border-radius: 0 0 8px 8px;
+    font-weight: 600;
+    z-index: 100;
+    text-decoration: none;
+    transition: top 0.2s;
+  }
+  .skip-link:focus {
+    top: 0;
+  }
+
+  /* ── Visually hidden (screen-reader only) ── */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Scroll hint fade ── */
+  .scroll-hint.hidden {
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+
+  /* ── Firefox range slider ── */
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,229,160,0.3);
+    border: none;
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    border: none;
+  }
 </style>
 </head>
 <body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
 
 <!-- ═══════ HERO ═══════ -->
 <div class="hero">
@@ -702,7 +767,7 @@
 </div>
 
 <!-- ═══════ SECTION 1: The Pipeline ═══════ -->
-<section>
+<section id="main-content">
   <div class="fade-in">
     <div class="section-label">01 — The Process</div>
     <h2 class="section-title">What happens when you ask AI a question?</h2>
@@ -711,7 +776,7 @@
 
   <div class="pipeline">
     <div class="pipe-step">
-      <div class="pipe-icon">📝</div>
+      <div class="pipe-icon" aria-hidden="true">📝</div>
       <div class="pipe-content">
         <h3>1. Tokenization</h3>
         <p>Your sentence is split into "tokens" — small chunks of text, usually words or word pieces. Each token is assigned a number ID from a vocabulary of ~50,000–100,000 entries.</p>
@@ -724,7 +789,7 @@
     </div>
 
     <div class="pipe-step">
-      <div class="pipe-icon">🧮</div>
+      <div class="pipe-icon" aria-hidden="true">🧮</div>
       <div class="pipe-content">
         <h3>2. Embedding</h3>
         <p>Each token number is converted into a high-dimensional vector — a list of hundreds or thousands of numbers that encode the meaning of that word in a mathematical space. Words with similar meanings end up near each other.</p>
@@ -737,7 +802,7 @@
     </div>
 
     <div class="pipe-step">
-      <div class="pipe-icon">🔍</div>
+      <div class="pipe-icon" aria-hidden="true">🔍</div>
       <div class="pipe-content">
         <h3>3. Attention (Transformer Layers)</h3>
         <p>The core engine. Each word "looks at" every other word to figure out context. "Capital" pays attention to "France" to understand you mean a city, not money. This happens across dozens of layers, each refining understanding.</p>
@@ -750,7 +815,7 @@
     </div>
 
     <div class="pipe-step">
-      <div class="pipe-icon">🎲</div>
+      <div class="pipe-icon" aria-hidden="true">🎲</div>
       <div class="pipe-content">
         <h3>4. Probability Prediction</h3>
         <p>After all that processing, the model outputs a probability distribution over every possible next word. It doesn't "know" the answer — it calculates which word is statistically most likely to come next based on patterns it learned during training.</p>
@@ -765,7 +830,7 @@
     </div>
 
     <div class="pipe-step">
-      <div class="pipe-icon">💬</div>
+      <div class="pipe-icon" aria-hidden="true">💬</div>
       <div class="pipe-content">
         <h3>5. Token-by-Token Generation</h3>
         <p>A word is sampled from the distribution and added to the output. Then the entire process repeats — with the new word included — to predict the next word. This continues until the model generates a stop signal. The answer is built one piece at a time, not retrieved whole.</p>
@@ -790,18 +855,19 @@
 
   <div class="demo-area fade-in">
     <div class="demo-input-row">
-      <input class="demo-input" id="demoInput" type="text" placeholder="Type a question... e.g. 'What is the largest planet?'" value="What is the largest planet?">
-      <button class="demo-btn" id="demoBtn" onclick="runDemo()">Simulate →</button>
+      <label for="demoInput" class="sr-only">Enter a question for the AI demo</label>
+      <input class="demo-input" id="demoInput" type="text" placeholder="Try: 'What is the largest planet?' or 'What is the capital of France?'" value="What is the largest planet?">
+      <button class="demo-btn" id="demoBtn" aria-label="Run AI simulation">Simulate →</button>
     </div>
 
-    <div class="demo-label">Step 1 · Tokenization</div>
-    <div class="token-display" id="tokenDisplay"></div>
+    <div class="demo-label" id="tokenLabel">Step 1 · Tokenization</div>
+    <div class="token-display" id="tokenDisplay" role="region" aria-labelledby="tokenLabel" aria-live="polite"></div>
 
-    <div class="demo-label">Step 2 · Next-Word Probabilities (for first generated word)</div>
-    <div class="prob-bars" id="probBars"></div>
+    <div class="demo-label" id="probLabel">Step 2 · Next-Word Probabilities (for first generated word)</div>
+    <div class="prob-bars" id="probBars" role="region" aria-labelledby="probLabel" aria-live="polite"></div>
 
-    <div class="demo-label">Step 3 · Generated Response</div>
-    <div class="generated-text" id="genText"><span class="gen-cursor"></span></div>
+    <div class="demo-label" id="genLabel">Step 3 · Generated Response</div>
+    <div class="generated-text" id="genText" role="region" aria-labelledby="genLabel" aria-live="polite"><span class="gen-cursor"></span></div>
   </div>
 </section>
 
@@ -817,42 +883,42 @@
 
   <div class="reasons-grid fade-in">
     <div class="reason-card">
-      <div class="icon">🎭</div>
+      <div class="icon" aria-hidden="true">🎭</div>
       <h3>Hallucination</h3>
       <p>The model generates text that sounds plausible but is factually wrong. Because it's optimizing for "what word sounds right here" rather than "what is true," it can confidently fabricate details, citations, dates, and statistics.</p>
       <div class="example">Q: "Who wrote 'The Art of Thinking'?"<br>AI: "John Smith, published 1987" ← entirely made up</div>
     </div>
 
     <div class="reason-card">
-      <div class="icon">📚</div>
+      <div class="icon" aria-hidden="true">📚</div>
       <h3>Training Data Cutoff</h3>
       <p>AI only knows what was in its training data. It can't access real-time information unless given tools like web search. Ask about recent events and it may give outdated or fabricated answers rather than saying "I don't know."</p>
       <div class="example">Q: "Who won the 2030 World Cup?"<br>AI may guess instead of admitting it doesn't know</div>
     </div>
 
     <div class="reason-card">
-      <div class="icon">⚖️</div>
+      <div class="icon" aria-hidden="true">⚖️</div>
       <h3>Training Bias</h3>
       <p>If certain viewpoints, demographics, or types of information were over- or under-represented in training data, the model inherits those biases. It reflects the statistical patterns of the internet — not objective truth.</p>
       <div class="example">Biased training data → biased outputs, even on factual questions</div>
     </div>
 
     <div class="reason-card">
-      <div class="icon">🧩</div>
+      <div class="icon" aria-hidden="true">🧩</div>
       <h3>No Real Reasoning</h3>
       <p>LLMs excel at pattern matching but can struggle with genuine logical reasoning, multi-step math, or problems requiring world knowledge that wasn't well-represented in training. They can mimic reasoning without truly performing it.</p>
       <div class="example">Q: "If I have 3 apples and eat 2 oranges, how many apples?"<br>AI may get confused by the misdirection</div>
     </div>
 
     <div class="reason-card">
-      <div class="icon">🪞</div>
+      <div class="icon" aria-hidden="true">🪞</div>
       <h3>Sycophancy</h3>
       <p>AI models are often trained with human feedback that rewards agreeable responses. This can cause the model to tell you what you want to hear rather than push back on incorrect premises in your question.</p>
       <div class="example">User: "Einstein invented the lightbulb, right?"<br>AI: "Yes, Einstein's lightbulb work was..."  ← wrong, but agreeable</div>
     </div>
 
     <div class="reason-card">
-      <div class="icon">🌡️</div>
+      <div class="icon" aria-hidden="true">🌡️</div>
       <h3>Sampling Randomness</h3>
       <p>To avoid repetitive outputs, randomness ("temperature") is injected into word selection. This means the same question can produce different answers each time — and sometimes the random path leads to an incorrect one.</p>
       <div class="example">Same question, two tries:<br>Try 1: "Paris" ✓ &nbsp; Try 2: "Lyon" ✗</div>
@@ -872,9 +938,9 @@
 
   <div class="temp-demo fade-in">
     <div class="slider-row">
-      <span class="slider-label">Temperature</span>
-      <input type="range" id="tempSlider" min="0" max="20" value="7" oninput="updateTemp()">
-      <span class="slider-value" id="tempValue">0.7</span>
+      <label class="slider-label" for="tempSlider">Temperature</label>
+      <input type="range" id="tempSlider" min="0" max="20" value="7" aria-label="Temperature control" aria-valuemin="0" aria-valuemax="2.0" aria-valuenow="0.7">
+      <span class="slider-value" id="tempValue" aria-live="polite">0.7</span>
     </div>
 
     <div class="temp-output">
@@ -942,11 +1008,26 @@
 </section>
 
 <footer>
-  <p>Prepared for <a href="#">FOCUS at Montclair State University</a> · Prof. Hao's Lab · School of Computing</p>
+  <p>Prepared for FOCUS at Montclair State University · Prof. Hao's Lab · School of Computing</p>
   <p style="margin-top:0.5rem; font-size:0.75rem; color:var(--border);">Visualizations are simplified illustrations of real processes</p>
 </footer>
 
 <script>
+// ── Cache DOM references ──
+const dom = {
+  tokenDisplay: document.getElementById('tokenDisplay'),
+  probBars: document.getElementById('probBars'),
+  genText: document.getElementById('genText'),
+  demoInput: document.getElementById('demoInput'),
+  demoBtn: document.getElementById('demoBtn'),
+  tempSlider: document.getElementById('tempSlider'),
+  tempValue: document.getElementById('tempValue'),
+  tempBarsFactual: document.getElementById('tempBarsFactual'),
+  tempBarsCreative: document.getElementById('tempBarsCreative'),
+  tempExplain: document.getElementById('tempExplain'),
+  scrollHint: document.querySelector('.scroll-hint')
+};
+
 // ── Intersection Observer for animations ──
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
@@ -958,85 +1039,162 @@ const observer = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.fade-in, .pipe-step').forEach(el => observer.observe(el));
 
+// ── Hide scroll hint after scrolling ──
+let scrollHintHidden = false;
+window.addEventListener('scroll', () => {
+  if (!scrollHintHidden && window.scrollY > 100) {
+    scrollHintHidden = true;
+    dom.scrollHint.classList.add('hidden');
+  }
+}, { passive: true });
+
+// ── Simple hash for consistent token IDs ──
+function tokenHash(word) {
+  let h = 0;
+  for (let i = 0; i < word.length; i++) {
+    h = ((h << 5) - h + word.charCodeAt(i)) & 0x7fff;
+  }
+  return h % 50000;
+}
+
 // ── Demo simulation ──
 const demoResponses = {
-  'planet': { tokens: ['What', 'is', 'the', 'largest', 'planet', '?'], probs: [['Jupiter', 91.3, 'var(--accent)'], ['Saturn', 4.2, 'var(--accent2)'], ['Neptune', 1.8, 'var(--purple)'], ['The', 1.5, 'var(--warm)'], ['Earth', 0.3, 'var(--warn)']], response: 'The largest planet in our solar system is Jupiter. It has a mass more than twice that of all other planets combined and is primarily composed of hydrogen and helium.' },
-  'default': { tokens: [], probs: [['The', 35.2, 'var(--accent)'], ['It', 18.7, 'var(--accent2)'], ['This', 12.1, 'var(--purple)'], ['Based', 8.4, 'var(--warm)'], ['I', 6.3, 'var(--warn)']], response: 'That is an interesting question. Based on the available information, the answer involves several factors that need to be considered carefully. Let me walk through this step by step.' }
+  'planet': {
+    tokens: ['What', 'is', 'the', 'largest', 'planet', '?'],
+    probs: [['Jupiter', 91.3], ['Saturn', 4.2], ['Neptune', 1.8], ['The', 1.5], ['Earth', 0.3]],
+    response: 'The largest planet in our solar system is Jupiter. It has a mass more than twice that of all other planets combined and is primarily composed of hydrogen and helium.'
+  },
+  'capital': {
+    tokens: ['What', 'is', 'the', 'capital', 'of', 'France', '?'],
+    probs: [['Paris', 89.2], ['The', 4.1], ['Lyon', 3.1], ['France', 1.4], ['It', 0.8]],
+    response: 'The capital of France is Paris. It is the largest city in France and serves as the country\'s political, economic, and cultural center, situated along the Seine River.'
+  },
+  'sun': {
+    tokens: ['How', 'far', 'is', 'the', 'sun', '?'],
+    probs: [['The', 52.1], ['Approximately', 22.7], ['About', 14.3], ['It', 6.2], ['On', 1.1]],
+    response: 'The Sun is approximately 93 million miles (150 million kilometers) from Earth on average. This distance is known as one Astronomical Unit (AU) and light takes about 8 minutes and 20 seconds to travel from the Sun to Earth.'
+  },
+  'water': {
+    tokens: ['What', 'is', 'water', 'made', 'of', '?'],
+    probs: [['Water', 67.4], ['H', 15.2], ['A', 7.8], ['The', 4.3], ['It', 2.1]],
+    response: 'Water is made of molecules consisting of two hydrogen atoms and one oxygen atom, giving it the chemical formula H₂O. These atoms are held together by covalent bonds, and the molecule\'s bent shape gives water many of its unique properties.'
+  },
+  'default': {
+    tokens: [],
+    probs: [['The', 35.2], ['It', 18.7], ['This', 12.1], ['Based', 8.4], ['I', 6.3]],
+    response: 'That is an interesting question. Based on the available information, the answer involves several factors that need to be considered carefully. Let me walk through this step by step.'
+  }
 };
 
+// Track pending timeouts to cancel on re-run
+let demoTimeouts = [];
+
+function matchDemoResponse(input) {
+  const lower = input.toLowerCase();
+  if (lower.includes('planet')) return demoResponses['planet'];
+  if (lower.includes('capital') || lower.includes('france')) return demoResponses['capital'];
+  if (lower.includes('sun') || lower.includes('far')) return demoResponses['sun'];
+  if (lower.includes('water') || lower.includes('h2o')) return demoResponses['water'];
+  return demoResponses['default'];
+}
+
 function runDemo() {
-  const input = document.getElementById('demoInput').value.trim();
+  const input = dom.demoInput.value.trim();
   if (!input) return;
 
-  const btn = document.getElementById('demoBtn');
-  btn.disabled = true;
-  btn.textContent = 'Running...';
+  // Cancel any in-flight animation timeouts
+  demoTimeouts.forEach(id => clearTimeout(id));
+  demoTimeouts = [];
 
-  const data = input.toLowerCase().includes('planet') ? demoResponses['planet'] : demoResponses['default'];
+  dom.demoBtn.disabled = true;
+  dom.demoBtn.textContent = 'Running...';
+
+  const data = matchDemoResponse(input);
   const tokens = data.tokens.length ? data.tokens : input.split(/(\s+|[?.!,])/).filter(t => t.trim());
 
-  // Clear
-  document.getElementById('tokenDisplay').innerHTML = '';
-  document.getElementById('probBars').innerHTML = '';
-  document.getElementById('genText').innerHTML = '<span class="gen-cursor"></span>';
+  // Clear previous results
+  dom.tokenDisplay.innerHTML = '';
+  dom.probBars.innerHTML = '';
+  dom.genText.innerHTML = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'gen-cursor';
+  dom.genText.appendChild(cursor);
 
-  // Step 1: Tokenize
+  // Step 1: Tokenize with consistent IDs
   tokens.forEach((t, i) => {
-    setTimeout(() => {
+    const tid = setTimeout(() => {
       const el = document.createElement('span');
       el.className = 'token token-text';
       el.textContent = t;
-      document.getElementById('tokenDisplay').appendChild(el);
+      dom.tokenDisplay.appendChild(el);
       requestAnimationFrame(() => el.classList.add('show'));
 
       const numEl = document.createElement('span');
       numEl.className = 'token token-num';
-      numEl.textContent = Math.floor(Math.random() * 50000);
-      document.getElementById('tokenDisplay').appendChild(numEl);
+      numEl.textContent = tokenHash(t);
+      dom.tokenDisplay.appendChild(numEl);
       requestAnimationFrame(() => numEl.classList.add('show'));
     }, i * 200);
+    demoTimeouts.push(tid);
   });
 
-  // Step 2: Probabilities
+  // Step 2: Probabilities (using safe DOM creation)
   const probDelay = tokens.length * 200 + 500;
   data.probs.forEach((p, i) => {
-    setTimeout(() => {
+    const tid = setTimeout(() => {
       const row = document.createElement('div');
       row.className = 'prob-row';
-      row.innerHTML = `
-        <span class="prob-word">${p[0]}</span>
-        <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:0"></div></div>
-        <span class="prob-pct">${p[1]}%</span>
-      `;
-      document.getElementById('probBars').appendChild(row);
+
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'prob-word';
+      wordSpan.textContent = p[0];
+      row.appendChild(wordSpan);
+
+      const barBg = document.createElement('div');
+      barBg.className = 'prob-bar-bg';
+      const barFill = document.createElement('div');
+      barFill.className = 'prob-bar-fill';
+      barFill.style.width = '0';
+      barBg.appendChild(barFill);
+      row.appendChild(barBg);
+
+      const pctSpan = document.createElement('span');
+      pctSpan.className = 'prob-pct';
+      pctSpan.textContent = p[1] + '%';
+      row.appendChild(pctSpan);
+
+      dom.probBars.appendChild(row);
       requestAnimationFrame(() => {
         row.classList.add('show');
-        row.querySelector('.prob-bar-fill').style.width = p[1] + '%';
+        barFill.style.width = p[1] + '%';
       });
     }, probDelay + i * 150);
+    demoTimeouts.push(tid);
   });
 
-  // Step 3: Generate text
+  // Step 3: Generate text word by word
   const genDelay = probDelay + data.probs.length * 150 + 600;
   const words = data.response.split(' ');
-  const genText = document.getElementById('genText');
 
   words.forEach((word, i) => {
-    setTimeout(() => {
-      const cursor = genText.querySelector('.gen-cursor');
+    const tid = setTimeout(() => {
+      const activeCursor = dom.genText.querySelector('.gen-cursor');
+      if (!activeCursor) return;
       const span = document.createElement('span');
       span.className = 'gen-word';
       span.textContent = word + ' ';
-      genText.insertBefore(span, cursor);
+      dom.genText.insertBefore(span, activeCursor);
       requestAnimationFrame(() => span.classList.add('show'));
 
       if (i === words.length - 1) {
-        setTimeout(() => {
-          btn.disabled = false;
-          btn.textContent = 'Simulate →';
+        const finishId = setTimeout(() => {
+          dom.demoBtn.disabled = false;
+          dom.demoBtn.textContent = 'Simulate →';
         }, 300);
+        demoTimeouts.push(finishId);
       }
     }, genDelay + i * 80);
+    demoTimeouts.push(tid);
   });
 }
 
@@ -1058,46 +1216,66 @@ const creativeLogits = [2.0, 1.8, 1.5, 1.3, 1.0];
 const creativeWords = ['dragon', 'princess', 'young', 'brave', 'small'];
 const creativeColors = ['var(--accent)', 'var(--accent2)', 'var(--purple)', 'var(--warm)', 'var(--warn)'];
 
-function renderBars(containerId, words, probs, colors) {
-  const container = document.getElementById(containerId);
-  container.innerHTML = '';
+function renderBars(container, words, probs, colors) {
+  const fragment = document.createDocumentFragment();
   words.forEach((w, i) => {
     const pct = (probs[i] * 100).toFixed(1);
-    container.innerHTML += `
-      <div class="temp-bar-row">
-        <span class="temp-bar-word">${w}</span>
-        <div class="temp-bar-track">
-          <div class="temp-bar-val" style="width:${pct}%; background:${colors[i]};"></div>
-        </div>
-        <span class="temp-bar-pct">${pct}%</span>
-      </div>
-    `;
+
+    const row = document.createElement('div');
+    row.className = 'temp-bar-row';
+
+    const wordSpan = document.createElement('span');
+    wordSpan.className = 'temp-bar-word';
+    wordSpan.textContent = w;
+    row.appendChild(wordSpan);
+
+    const track = document.createElement('div');
+    track.className = 'temp-bar-track';
+    const bar = document.createElement('div');
+    bar.className = 'temp-bar-val';
+    bar.style.width = pct + '%';
+    bar.style.background = colors[i];
+    track.appendChild(bar);
+    row.appendChild(track);
+
+    const pctSpan = document.createElement('span');
+    pctSpan.className = 'temp-bar-pct';
+    pctSpan.textContent = pct + '%';
+    row.appendChild(pctSpan);
+
+    fragment.appendChild(row);
   });
+  container.innerHTML = '';
+  container.appendChild(fragment);
 }
 
 function updateTemp() {
-  const temp = parseInt(document.getElementById('tempSlider').value) / 10;
-  document.getElementById('tempValue').textContent = temp.toFixed(1);
+  const temp = parseInt(dom.tempSlider.value) / 10;
+  dom.tempValue.textContent = temp.toFixed(1);
+  dom.tempSlider.setAttribute('aria-valuenow', temp.toFixed(1));
 
   const fProbs = softmax(factualLogits, temp);
   const cProbs = softmax(creativeLogits, temp);
 
-  renderBars('tempBarsFactual', factualWords, fProbs, factualColors);
-  renderBars('tempBarsCreative', creativeWords, cProbs, creativeColors);
+  renderBars(dom.tempBarsFactual, factualWords, fProbs, factualColors);
+  renderBars(dom.tempBarsCreative, creativeWords, cProbs, creativeColors);
 
-  const explain = document.getElementById('tempExplain');
   if (temp <= 0.2) {
-    explain.textContent = 'At very low temperature, the model almost always picks the single most likely word. Maximum accuracy on factual questions, but very repetitive and uncreative.';
+    dom.tempExplain.textContent = 'At very low temperature, the model almost always picks the single most likely word. Maximum accuracy on factual questions, but very repetitive and uncreative.';
   } else if (temp <= 0.5) {
-    explain.textContent = 'At low temperature, the model strongly favors likely words with occasional variation. Good for factual Q&A where accuracy matters most.';
+    dom.tempExplain.textContent = 'At low temperature, the model strongly favors likely words with occasional variation. Good for factual Q&A where accuracy matters most.';
   } else if (temp <= 0.8) {
-    explain.textContent = 'At moderate temperature, there\'s a healthy balance between likely and less-likely words. Good for general conversation.';
+    dom.tempExplain.textContent = 'At moderate temperature, there\'s a healthy balance between likely and less-likely words. Good for general conversation.';
   } else if (temp <= 1.2) {
-    explain.textContent = 'At temperature ~1.0, probabilities are used as-is. The model is creative and varied, but factual accuracy may decline as unlikely words get chosen more often.';
+    dom.tempExplain.textContent = 'At temperature ~1.0, probabilities are used as-is. The model is creative and varied, but factual accuracy may decline as unlikely words get chosen more often.';
   } else {
-    explain.textContent = 'At high temperature, the probability distribution flattens dramatically. Almost any word can be chosen — great for brainstorming, terrible for factual accuracy. This is where AI is most likely to "hallucinate."';
+    dom.tempExplain.textContent = 'At high temperature, the probability distribution flattens dramatically. Almost any word can be chosen — great for brainstorming, terrible for factual accuracy. This is where AI is most likely to "hallucinate."';
   }
 }
+
+// ── Bind event listeners (replacing inline handlers) ──
+dom.demoBtn.addEventListener('click', runDemo);
+dom.tempSlider.addEventListener('input', updateTemp);
 
 // Initialize temperature demo
 updateTemp();
